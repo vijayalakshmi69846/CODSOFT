@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basic Calculator</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1f2937, #374151);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #e5e7eb;
+            user-select: none;
+        }
+
+        .calculator {
+            background-color: #2c3e50;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+            border: 2px solid #5a6a7a;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        #display {
+            width: 100%;
+            background-color: #1a202c;
+            color: #d1d5db;
+            font-size: 2.5rem;
+            padding: 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            text-align: right;
+            margin-bottom: 1.5rem;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        .btn {
+            background-color: #4a5568;
+            color: #e5e7eb;
+            border: none;
+            padding: 1.5rem;
+            font-size: 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:hover {
+            background-color: #6b7280;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn.operator {
+            background-color: #3b82f6;
+            font-weight: bold;
+        }
+
+        .btn.operator:hover {
+            background-color: #2563eb;
+        }
+
+        .btn.equal {
+            background-color: #10b981;
+            grid-column: span 2;
+        }
+
+        .btn.equal:hover {
+            background-color: #059669;
+        }
+        
+        .btn.clear {
+            background-color: #ef4444;
+            color: white;
+        }
+        
+        .btn.clear:hover {
+            background-color: #dc2626;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 450px) {
+            .calculator {
+                padding: 1rem;
+            }
+            #display {
+                font-size: 2rem;
+            }
+            .btn {
+                font-size: 1.25rem;
+                padding: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <input type="text" id="display" disabled>
+        <div class="buttons">
+            <button class="btn clear">AC</button>
+            <button class="btn operator">/</button>
+            <button class="btn operator">*</button>
+            <button class="btn operator">-</button>
+            <button class="btn">7</button>
+            <button class="btn">8</button>
+            <button class="btn">9</button>
+            <button class="btn operator">+</button>
+            <button class="btn">4</button>
+            <button class="btn">5</button>
+            <button class="btn">6</button>
+            <button class="btn">1</button>
+            <button class="btn">2</button>
+            <button class="btn">3</button>
+            <button class="btn equal">=</button>
+            <button class="btn">0</button>
+            <button class="btn">.</button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+        const buttons = document.querySelectorAll('.btn');
+        let currentInput = '';
+        let operator = null;
+        let firstOperand = null;
+        let waitingForSecondOperand = false;
+
+        function updateDisplay() {
+            display.value = currentInput;
+        }
+
+        buttons.forEach(button => {
+            button.addEventListener('click', () => {
+                const buttonValue = button.textContent;
+
+                if (button.classList.contains('clear')) {
+                    currentInput = '';
+                    operator = null;
+                    firstOperand = null;
+                    waitingForSecondOperand = false;
+                } else if (button.classList.contains('equal')) {
+                    if (operator && firstOperand !== null) {
+                        const result = calculate(firstOperand, operator, parseFloat(currentInput));
+                        currentInput = result.toString();
+                        firstOperand = result;
+                        waitingForSecondOperand = true;
+                        operator = null;
+                    }
+                } else if (button.classList.contains('operator')) {
+                    if (firstOperand === null) {
+                        firstOperand = parseFloat(currentInput);
+                        waitingForSecondOperand = true;
+                        operator = buttonValue;
+                    } else if (waitingForSecondOperand) {
+                        operator = buttonValue;
+                    } else {
+                        const result = calculate(firstOperand, operator, parseFloat(currentInput));
+                        currentInput = result.toString();
+                        firstOperand = result;
+                        waitingForSecondOperand = true;
+                        operator = buttonValue;
+                    }
+                } else {
+                    if (waitingForSecondOperand) {
+                        currentInput = buttonValue;
+                        waitingForSecondOperand = false;
+                    } else {
+                        currentInput += buttonValue;
+                    }
+                }
+                updateDisplay();
+            });
+        });
+
+        function calculate(num1, operator, num2) {
+            if (operator === '+') return num1 + num2;
+            if (operator === '-') return num1 - num2;
+            if (operator === '*') return num1 * num2;
+            if (operator === '/') {
+                if (num2 === 0) return 'Error';
+                return num1 / num2;
+            }
+        }
+    </script>
+</body>
+</html>
